@@ -43,7 +43,17 @@ function burst(){const root=$("#confetti");for(let i=0;i<34;i++){let p=document.
 $("#toVideo").onclick=()=>show("#videoScreen");$("#toFinal").onclick=()=>show("#finalScreen");$("#backGame").onclick=()=>show("#welcome");
 $("#replayBtn").onclick=()=>{if(videoReady){const v=$("#christmasVideo");v.currentTime=0;v.play().catch(()=>{});show("#videoScreen")}else show("#videoScreen")};
 $("#shareBtn").onclick=async()=>{const shareData={title:"SMARTHOMES — A Magia de Natal 2026",text:english?"A little Christmas surprise from SMARTHOMES!":"Uma pequena surpresa de Natal da SMARTHOMES!",url:(()=>{const u=new URL(location.href);u.searchParams.set("lang",english?"en":"pt");return u.href})()};try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(shareData.text+" "+shareData.url);alert(english?"Link copied — share it with your friends!":"Link copiado — partilha-o com quem mais gostas!")}}catch(e){if(e.name!=="AbortError")window.open("https://wa.me/?text="+encodeURIComponent(shareData.text+" "+shareData.url),"_blank")}};
-/* Official video integration: upload assets/video-natal.mp4 and uncomment the next line.
-const v=$("#christmasVideo"); v.src="assets/video-natal.mp4"; v.hidden=false; $("#videoPlaceholder").hidden=true; videoReady=true;
-*/
+// Official video: the MP4 is stored beside index.html and app.js in the repository root.
+const v=$("#christmasVideo");
+v.src="./video-natal.mp4";
+v.addEventListener("error",()=>{
+  v.hidden=true;
+  $("#videoPlaceholder").hidden=false;
+  videoReady=false;
+});
+v.addEventListener("loadedmetadata",()=>{
+  v.hidden=false;
+  $("#videoPlaceholder").hidden=true;
+  videoReady=true;
+});
 // Background music is synthesized locally with the Web Audio API after the visitor enables sound.

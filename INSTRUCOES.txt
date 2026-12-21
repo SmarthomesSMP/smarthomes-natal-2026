@@ -1,0 +1,19 @@
+SMARTHOMES — Natal 2026
+
+Os ficheiros devem ficar todos na página principal do repositório GitHub:
+- index.html
+- app.js
+- logo.webp
+- equipa-original.webp
+- video-natal.mp4
+- vercel.json
+
+Caminhos usados pelo site:
+- ./logo.webp
+- ./equipa-original.webp
+- ./video-natal.mp4
+- ./app.js
+
+No GitHub, substitua index.html e app.js pelos ficheiros desta pasta.
+Não crie uma pasta assets. Mantenha os três ficheiros de imagem/vídeo na raiz do repositório.
+Depois de substituir os dois ficheiros, faça Commit changes.
