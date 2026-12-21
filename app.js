@@ -7,7 +7,6 @@ function flakes(){const root=$("#snow");for(let i=0;i<42;i++){let f=document.cre
 flakes();
 function getAudio(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 function tone(freq=660,duration=.12){if(!soundOn)return;try{const ctx=getAudio();let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
-
 // Original melodic Christmas music: warm bells, gentle harmony and soft bass.
 const melody = [
   392.00, 493.88, 587.33,
@@ -80,7 +79,8 @@ async function startMusic(){
     musicStep=0;
     musicTick();
     musicTimer=setInterval(musicTick,560);
-  }catch(e){} stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx){const g=musicGain;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect()}catch(e){}},500);musicGain=null;}}
+  }catch(e){} 
+  stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx){const g=musicGain;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect()}catch(e){}},500);musicGain=null;}}
 function updateSoundLabel(){$("#soundBtn").textContent=english?(soundOn?"♪ Music: on":"♪ Music: off"):(soundOn?"♪ Música: ligada":"♪ Música: desligada");}
 $("#soundBtn").onclick=async()=>{soundOn=!soundOn;updateSoundLabel();if(soundOn){await startMusic();tone(740)}else stopMusic();};
 
