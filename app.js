@@ -289,6 +289,11 @@ function win() {
   if (selected) return;
 
   selected = true;
+  if (!soundOn) {
+  soundOn = true;
+  updateSoundLabel();
+  startMusic();
+}
 
   star.classList.add("used");
   target.textContent = "★";
