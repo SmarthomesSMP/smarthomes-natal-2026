@@ -10,10 +10,6 @@ const initialLang = new URLSearchParams(location.search).get("lang");
 let english = initialLang === "en";
 let selected = false;
 let soundOn = false;
-let audioCtx = null;
-let musicTimer = null;
-let musicStep = 0;
-let musicGain = null;
 let videoReady = false;
 
 // Screen navigation
@@ -40,133 +36,31 @@ function flakes() {
 
 flakes();
 
-// AUDIO
-function getAudio() {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-
-function tone(freq = 660, duration = .12) {
-  if (!soundOn) return;
-
-  try {
-    const ctx = getAudio();
-    let o = ctx.createOscillator();
-    let g = ctx.createGain();
-
-    o.type = "sine";
-    o.frequency.value = freq;
-
-    g.gain.setValueAtTime(.035, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
-
-    o.connect(g);
-    g.connect(ctx.destination);
-
-    o.start();
-    o.stop(ctx.currentTime + duration);
-  } catch (e) {}
-}
-
-// Melodic Christmas music
-const melody = [
-  392.00, 493.88, 587.33,
-  783.99, 698.46, 587.33,
-  493.88, 440.00, 523.25,
-  659.25, 783.99, 698.46
-];
-
-const chords = [
-  [196.00, 246.94, 293.66],
-  [146.83, 185.00, 220.00],
-  [164.81, 196.00, 246.94],
-  [130.81, 164.81, 196.00]
-];
-
-function playMusicNote(freq, when, duration = .65, volume = .009, wave = "sine") {
-  const ctx = getAudio();
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  osc.type = wave;
-  osc.frequency.setValueAtTime(freq, when);
-
-  gain.gain.setValueAtTime(.0001, when);
-  gain.gain.exponentialRampToValueAtTime(volume, when + .06);
-  gain.gain.exponentialRampToValueAtTime(.0001, when + duration);
-
-  osc.connect(gain);
-  gain.connect(musicGain || ctx.destination);
-
-  osc.start(when);
-  osc.stop(when + duration + .04);
-}
-
-function musicTick() {
-  if (!soundOn || !audioCtx) return;
-
-  const ctx = audioCtx;
-  const now = ctx.currentTime + .04;
-  const note = melody[musicStep % melody.length];
-
-  // Main melody
-  playMusicNote(note, now, .62, .010, "sine");
-  playMusicNote(note * 2, now + .025, .42, .0018, "sine");
-
-  // Soft harmony
-  if (musicStep % 3 === 0) {
-    const chord = chords[Math.floor(musicStep / 3) % chords.length];
-
-    chord.forEach(freq => {
-      playMusicNote(freq, now, 1.45, .0018, "triangle");
-    });
-
-    playMusicNote(chord[0] / 2, now, 1.5, .003, "sine");
-  }
-
-  musicStep++;
-}
-
-async function startMusic() {
-  try {
-    const ctx = getAudio();
-    await ctx.resume();
-
-    if (musicTimer) clearInterval(musicTimer);
-
-    musicGain = ctx.createGain();
-    musicGain.gain.value = .72;
-    musicGain.connect(ctx.destination);
-
-    musicStep = 0;
-    musicTick();
-
-    musicTimer = setInterval(musicTick, 560);
-  } catch (e) {}
-}
-
-function stopMusic() {
-  if (musicTimer) {
-    clearInterval(musicTimer);
-    musicTimer = null;
-  }
-
-  if (musicGain && audioCtx) {
-    const g = musicGain;
-    g.gain.setTargetAtTime(.0001, audioCtx.currentTime, .08);
-
-    setTimeout(() => {
-      try { g.disconnect(); } catch (e) {}
-    }, 500);
-
-    musicGain = null;
-  }
-}
+// CHRISTMAS MUSIC
+// musica-natal.mp3 must be in the same folder as index.html and app.js.
+const christmasMusic = new Audio("./musica-natal.mp3");
+christmasMusic.loop = true;
+christmasMusic.preload = "auto";
+christmasMusic.volume = 0.55;
 
 function updateSoundLabel() {
   $("#soundBtn").textContent = english
     ? (soundOn ? "♪ Music: on" : "♪ Music: off")
     : (soundOn ? "♪ Música: ligada" : "♪ Música: desligada");
+}
+
+async function startMusic() {
+  try {
+    await christmasMusic.play();
+  } catch (e) {
+    soundOn = false;
+    updateSoundLabel();
+    console.warn("Could not play musica-natal.mp3:", e);
+  }
+}
+
+function stopMusic() {
+  christmasMusic.pause();
 }
 
 $("#soundBtn").onclick = async () => {
@@ -175,7 +69,6 @@ $("#soundBtn").onclick = async () => {
 
   if (soundOn) {
     await startMusic();
-    tone(740);
   } else {
     stopMusic();
   }
@@ -289,11 +182,13 @@ function win() {
   if (selected) return;
 
   selected = true;
+
+  // Start the Christmas MP3 when the star reaches the tree.
   if (!soundOn) {
-  soundOn = true;
-  updateSoundLabel();
-  startMusic();
-}
+    soundOn = true;
+    updateSoundLabel();
+    startMusic();
+  }
 
   star.classList.add("used");
   target.textContent = "★";
@@ -305,9 +200,6 @@ function win() {
   $("#hint").textContent = english
     ? "The star has found its place!"
     : "A estrela encontrou o seu lugar!";
-
-  tone(880, .2);
-  setTimeout(() => tone(1100, .3), 170);
 
   burst();
 }
@@ -347,8 +239,6 @@ if (christmasVideo) {
     christmasVideo.hidden = false;
     $("#videoPlaceholder").hidden = true;
     videoReady = true;
-
-    // Loop the video
     christmasVideo.loop = true;
   });
 }
