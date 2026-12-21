@@ -7,28 +7,80 @@ function flakes(){const root=$("#snow");for(let i=0;i<42;i++){let f=document.cre
 flakes();
 function getAudio(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 function tone(freq=660,duration=.12){if(!soundOn)return;try{const ctx=getAudio();let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
-// Original synthesized Christmas ambience: soft bell-like notes, generated in-browser (no third-party recording).
 
-const melody=[
-  783.99,659.25,783.99,1046.50,
-  987.77,880,783.99,659.25,
-  698.46,880,1046.50,1174.66,
-  1046.50,880,783.99,659.25,
-  587.33,698.46,880,783.99,
-  659.25,587.33,523.25,659.25,
-  783.99,880,987.77,1046.50,
-  987.77,880,783.99,523.25
+// Original melodic Christmas music: warm bells, gentle harmony and soft bass.
+const melody = [
+  392.00, 493.88, 587.33,
+  783.99, 698.46, 587.33,
+  493.88, 440.00, 523.25,
+  659.25, 783.99, 698.46
 ];
 
-function playMusicNote(freq,when,duration=.48,volume=.012,wave="sine"){
-  const ctx=getAudio(),osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type=wave;osc.frequency.setValueAtTime(freq,when);
-  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.035);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(gain);gain.connect(musicGain||ctx.destination);osc.start(when);osc.stop(when+duration+.03);
+const chords = [
+  [196.00, 246.94, 293.66],   // G major
+  [146.83, 185.00, 220.00],   // D major
+  [164.81, 196.00, 246.94],   // E minor
+  [130.81, 164.81, 196.00]    // C major
+];
+
+function playMusicNote(freq, when, duration=.65, volume=.009, wave="sine"){
+  const ctx=getAudio();
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+
+  osc.type=wave;
+  osc.frequency.setValueAtTime(freq,when);
+
+  gain.gain.setValueAtTime(.0001,when);
+  gain.gain.exponentialRampToValueAtTime(volume,when+.06);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
+
+  osc.connect(gain);
+  gain.connect(musicGain||ctx.destination);
+  osc.start(when);
+  osc.stop(when+duration+.04);
 }
-function musicTick(){if(!soundOn||!audioCtx)return;const ctx=audioCtx,now=ctx.currentTime+.04;const note=melody[musicStep%melody.length];playMusicNote(note,now,.42,.010,"sine");playMusicNote(note*2,now+.025,.30,.0035,"sine");if(musicStep%4===0){const bass=[130.81,174.61,146.83,196][Math.floor(musicStep/4)%4];playMusicNote(bass,now,.9,.008,"triangle");}musicStep++;}
-async function startMusic(){try{const ctx=getAudio();await ctx.resume();if(musicTimer)clearInterval(musicTimer);musicGain=ctx.createGain();musicGain.gain.value=.72;musicGain.connect(ctx.destination);musicStep=0;musicTick();musicTimer=setInterval(musicTick,470);}catch(e){}}
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx){const g=musicGain;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect()}catch(e){}},500);musicGain=null;}}
+
+function musicTick(){
+  if(!soundOn||!audioCtx)return;
+
+  const ctx=audioCtx;
+  const now=ctx.currentTime+.04;
+  const note=melody[musicStep%melody.length];
+
+  // Main Christmas melody
+  playMusicNote(note,now,.62,.010,"sine");
+  playMusicNote(note*2,now+.025,.42,.0018,"sine");
+
+  // Soft three-note harmony, changing every three beats
+  if(musicStep%3===0){
+    const chord=chords[Math.floor(musicStep/3)%chords.length];
+
+    chord.forEach((freq,i)=>{
+      playMusicNote(freq,now,1.45,.0018,"triangle");
+    });
+
+    playMusicNote(chord[0]/2,now,1.5,.003,"sine");
+  }
+
+  musicStep++;
+}
+
+async function startMusic(){
+  try{
+    const ctx=getAudio();
+    await ctx.resume();
+
+    if(musicTimer)clearInterval(musicTimer);
+
+    musicGain=ctx.createGain();
+    musicGain.gain.value=.72;
+    musicGain.connect(ctx.destination);
+
+    musicStep=0;
+    musicTick();
+    musicTimer=setInterval(musicTick,560);
+  }catch(e){} stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx){const g=musicGain;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect()}catch(e){}},500);musicGain=null;}}
 function updateSoundLabel(){$("#soundBtn").textContent=english?(soundOn?"♪ Music: on":"♪ Music: off"):(soundOn?"♪ Música: ligada":"♪ Música: desligada");}
 $("#soundBtn").onclick=async()=>{soundOn=!soundOn;updateSoundLabel();if(soundOn){await startMusic();tone(740)}else stopMusic();};
 
