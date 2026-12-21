@@ -20,6 +20,19 @@ async function startMusic(){try{const ctx=getAudio();await ctx.resume();if(music
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}if(musicGain&&audioCtx){const g=musicGain;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect()}catch(e){}},500);musicGain=null;}}
 function updateSoundLabel(){$("#soundBtn").textContent=english?(soundOn?"♪ Music: on":"♪ Music: off"):(soundOn?"♪ Música: ligada":"♪ Música: desligada");}
 $("#soundBtn").onclick=async()=>{soundOn=!soundOn;updateSoundLabel();if(soundOn){await startMusic();tone(740)}else stopMusic();};
+
+// Start background music on the visitor's first interaction.
+function autoStartMusic(){
+  document.removeEventListener("pointerdown",autoStartMusic);
+  document.removeEventListener("keydown",autoStartMusic);
+  if(!soundOn){
+    soundOn=true;
+    updateSoundLabel();
+    startMusic();
+  }
+}
+document.addEventListener("pointerdown",autoStartMusic,{once:true});
+document.addEventListener("keydown",autoStartMusic,{once:true});
 function setLanguage(lang, updateUrl=true){
   english = lang === "en";
   document.documentElement.lang = english ? "en" : "pt-PT";
