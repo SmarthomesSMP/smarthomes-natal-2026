@@ -8,7 +8,18 @@ flakes();
 function getAudio(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
 function tone(freq=660,duration=.12){if(!soundOn)return;try{const ctx=getAudio();let o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(e){}}
 // Original synthesized Christmas ambience: soft bell-like notes, generated in-browser (no third-party recording).
-const melody=[659.25,783.99,987.77,783.99,698.46,880,1046.5,880,587.33,698.46,880,698.46,523.25,659.25,783.99,659.25];
+
+const melody=[
+  783.99,659.25,783.99,1046.50,
+  987.77,880,783.99,659.25,
+  698.46,880,1046.50,1174.66,
+  1046.50,880,783.99,659.25,
+  587.33,698.46,880,783.99,
+  659.25,587.33,523.25,659.25,
+  783.99,880,987.77,1046.50,
+  987.77,880,783.99,523.25
+];
+
 function playMusicNote(freq,when,duration=.48,volume=.012,wave="sine"){
   const ctx=getAudio(),osc=ctx.createOscillator(),gain=ctx.createGain();
   osc.type=wave;osc.frequency.setValueAtTime(freq,when);
